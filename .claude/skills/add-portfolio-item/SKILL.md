@@ -87,8 +87,9 @@ URLをそのまま信用しない。実際に「動画1本のURL」と「チャ�
 
 動画タブは `<section class="section video-group" data-video-kind="short|long">` が
 **シリーズごとに1つ**。新しいシリーズほど上、セクション内も新しい順。上部のトグルで
-ショート（`short`）と長尺（`long`）を切り替える。新しいシリーズは `short` セクションを
-丸ごと1つ足す（`section-count` は `sync_counts.py` が数える）。
+ショート（`short`）と総集編（`long`）を切り替える。新しいシリーズは `short` セクションを
+丸ごと1つ足す（`section-count` は `sync_counts.py` が数える）。タブ名は以前「長尺」だったが
+「総集編」に改めた。`data-video-kind="long"` の属性値はそのまま。
 
 - **RSSは直近15本しか返さない。** 毎日1本更新なので、2〜3週間放置すると取りこぼす
   （実際に 11/21〜12/15 の21本が溜まり、RSSだけでは11/23〜11/28の6本が見えなかった）。
@@ -97,9 +98,13 @@ URLをそのまま信用しない。実際に「動画1本のURL」と「チャ�
   cp932で壊れる）。公開日・長さは `yt-dlp --skip-download --print`、Shorts判定は
   `curl -o /dev/null -w '%{http_code}' https://www.youtube.com/shorts/<ID>`
   （200=Shorts、303=長尺）で取れる。
-- **「総集編」でも長さで分ける。** 以前の総集編は約10分の長尺（`watch?v=` で `long`）だったが、
-  2026-11-30以降の総集編は54秒のShortsだった。タイトルで決めず、必ず上のcurlで判定し、
-  Shortsなら `/shorts/<ID>` で**そのシリーズの `short` セクションの先頭**に入れる。
+- **総集編はすべて「総集編」タブ（`long`）に入れる。** 以前の総集編は約10分の長尺（`watch?v=`）だが、
+  2026-11-30以降の総集編は約1分のShortsになった。URLの形式は実際の種別に合わせ、Shortsなら
+  `/shorts/<ID>`、長尺なら `watch?v=<ID>`（判定は上のcurl）。**Shortsの総集編には日付の横に
+  長さのバッジを付ける**（長尺と見間違えないため）:
+  `<span class="card-date">2026-12-09 <span class="card-badge">⏱ 59秒のショート</span></span>`
+  長さは `yt-dlp --skip-download --print "%(duration)s"` で取る。総集編タブ内は公開日の新しい順
+  （Shortsの総集編と長尺が混ざる）。
 - 画像は `youtube_<連番>_<公開日>_<動画ID>.jpg`。連番は公開日順で通し番号（長尺・Shortsを通して1本ずつ増える）。
 - **`index.html` のワーキングツリーは全行CRLF**（`core.autocrlf=true`。gitの中身はLF）。
   Pythonで文字列挿入するときは `open(..., newline="")` で読み書きし、改行を揃えて入れる。
